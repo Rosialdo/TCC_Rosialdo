@@ -1,0 +1,74 @@
+%------------------------------------------
+% Resultados
+%------------------------------------------
+\section{Resultados}
+\label{sec:plan-experimentos}
+
+Esta seção descreve os resultados que se espera obter a partir da implementação e dos ensaios definidos no método, considerando a proposta de rastreamento bovino com retransmissão LoRa P2P multi-hop. Os resultados são apresentados de forma alinhada às perguntas de pesquisa (PP01 a PP04) e às contribuições propostas (C1 a C4), enfatizando quais evidências serão geradas e quais indicadores serão utilizados para sustentar a conclusão sobre a viabilidade técnica do protótipo.
+
+\subsection{Resultados para PP01}
+
+Espera-se demonstrar que a cadeia de retransmissão LoRa P2P multi-hop é capaz de encaminhar de forma confiável os pacotes gerados pelo nó sensor até o nó Gateway, mesmo quando a distância entre o ponto de pastagem e o ponto de conectividade excede o alcance de um único salto de rádio. Como evidência, espera-se obter uma taxa de entrega de pacotes ponta a ponta compatível com o uso prático da solução, além de registros consistentes na plataforma de nuvem, sem perdas sistemáticas atribuíveis à cadeia de retransmissão. Como resultado, espera-se validar que a arquitetura proposta cumpre o requisito de estender a cobertura de rastreamento a pontos sem conectividade direta, fornecendo evidências para a contribuição C1.
+
+
+\subsection{Resultados para PP02}
+
+Espera-se obter uma caracterização empírica da cobertura do enlace LoRa P2P no ambiente de testes, com indicadores como RSSI, SNR e taxa de entrega de pacotes (PDR) ao longo de distâncias e condições ambientais (visada, vegetação e relevo). Como resultado, espera-se identificar: (i) uma faixa de distâncias em que a entrega de pacotes se mantém estável, (ii) uma região de degradação onde há aumento perceptível de perdas e piora de RSSI/SNR, e (iii) a distância máxima operacional na configuração adotada (SF/BW/potência). Além disso, espera-se observar diferenças mensuráveis entre trechos com LOS e NLOS, reforçando que obstáculos e relevo impactam diretamente a viabilidade do rastreamento. Ao final, espera-se produzir um ``perfil de cobertura'' do protótipo, suportando a contribuição C2.
+
+
+\subsection{Resultados para PP03}
+
+Espera-se comprovar que os mecanismos de detecção de eventos, executados localmente pelo nó Gateway e notificados por meio da plataforma de nuvem, são capazes de gerar alertas de forma consistente e auditável. Para o geofencing, espera-se que, ao cruzar o limite virtual em regiões com cobertura, o alerta seja registrado com baixa latência em relação ao momento do cruzamento (limitada pelo intervalo de transmissão, pelo tempo de propagação na cadeia de retransmissão, pelo tempo de processamento no nó Gateway e pela notificação da plataforma de nuvem). Para o evento de perda de contato (ausência de telemetria), espera-se que o alerta seja disparado quando ocorrer a ausência de pacotes por um período superior ao limiar definido (por exemplo, três intervalos), registrando a última posição conhecida e reduzindo o risco de ``silêncio'' não detectado. Esses resultados sustentam a contribuição C3.
+
+\subsubsection{Caracterização Empírica do Erro de GPS e Tolerância Espacial do Geofencing}
+
+Ao contrário da expectativa inicial de identificar casos de falso positivo apenas durante os ensaios de campo, uma caracterização empírica do erro de posicionamento do GPS foi conduzida previamente, de forma a incorporar a tolerância espacial diretamente no algoritmo de geofencing antes da fase de experimentação.
+
+Com o módulo GPS NEO-6M estacionário em um ponto fixo de referência, com boa visibilidade de céu, foram coletadas 213 leituras válidas de latitude e longitude ao longo de aproximadamente 30 minutos, com intervalo de 5 segundos entre leituras. O intervalo temporal foi escolhido para capturar não apenas o ruído instantâneo de cada leitura, mas também a variação decorrente da mudança de geometria dos satélites visíveis (GDOP) ao longo do tempo. A partir das leituras coletadas, calculou-se o centróide (posição média) das coordenadas, convertendo as diferenças de latitude e longitude em metros através de uma aproximação planar local, e a distância euclidiana de cada leitura até o centróide foi utilizada como medida direta da dispersão espacial do sensor.
+
+A Tabela~\ref{tab:dispersao-gps} resume as métricas de dispersão obtidas:
+
+\begin{table}[H]
+\centering
+\caption{Métricas de dispersão espacial do GPS obtidas no teste estático}
+\label{tab:dispersao-gps}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Métrica} & \textbf{Valor} \\ \hline
+Número de leituras (N) & 213 \\ \hline
+Distância média ao centróide & 2,57 m \\ \hline
+Desvio padrão & 1,51 m \\ \hline
+RMS (DRMS) & 2,98 m \\ \hline
+$2\times$DRMS ($\approx$95\% de confiança teórica) & 5,96 m \\ \hline
+Percentil 95 (empírico) & 5,64 m \\ \hline
+Distância máxima observada & 6,47 m \\ \hline
+\end{tabular}
+\par\small Fonte: O autor (2026).
+\end{table}
+
+A Figura~\ref{fig:dispersao-gps} ilustra a distribuição espacial das leituras em torno do centróide, com os círculos de referência indicando o RMS calculado e a margem de erro adotada.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{imagens/dispercao.png}
+    \caption{Dispersão estática do GPS NEO-6M (213 leituras, $\sim$30 minutos, ponto fixo)}
+    \label{fig:dispersao-gps}
+    \par\small Fonte: O autor (2026).
+\end{figure}
+
+Com base na convergência entre o valor teórico de $2\times$DRMS (5,96 m) e o percentil 95 empírico (5,64 m), adotou-se uma margem de erro de 6 metros no algoritmo de geofencing implementado no nó Gateway. Como resultado da aplicação dessa margem, o algoritmo passou a considerar não apenas a condição booleana de dentro/fora do polígono, mas a distância mínima até a sua borda: uma leitura fora do polígono só é confirmada como violação quando essa distância excede a margem de erro medida, prevenindo os falsos positivos originalmente antecipados nesta seção. A margem obtida reflete as condições do teste (horário específico, céu aberto, ambiente sem obstruções significativas) e pode não representar integralmente a variação de precisão ao longo de um dia completo de operação ou em áreas com maior obstrução do sinal, limitação discutida como oportunidade de validação adicional durante a experimentação de campo.
+
+Como a detecção de eventos passa a depender da chegada dos dados à plataforma de nuvem, espera-se que a latência observada incorpore, além do intervalo de transmissão do nó sensor, o tempo de propagação do pacote pela cadeia de retransmissão, sendo este último caracterizado separadamente, de modo a permitir avaliar sua contribuição relativa ao tempo total de detecção.
+
+Uma validação preliminar da margem de erro adotada, foi conduzido um teste de deslocamento controlado, com um ator humano transportando o nó sensor a partir do interior do polígono de geofencing até um ponto além de seus limites, seguido do retorno ao interior. Durante o trajeto, o algoritmo registrou corretamente duas leituras situadas fora do polígono, porém dentro da margem de erro de 6 metros (distâncias de 2,47 m e 4,80 m em relação à borda), sem gerar alerta validando o mecanismo de tolerância espacial na prática. Ao ultrapassar a margem, o alerta de geofencing foi disparado e a notificação por e-mail correspondente foi recebida com sucesso; na volta ao interior do polígono, o sistema registrou corretamente a reversão do alerta. Esse teste, embora não substitua o ensaio de campo real previsto na Seção 4.2, oferece uma primeira evidência de que a lógica de tolerância espacial implementada opera conforme o esperado em condições reais de deslocamento.
+
+
+\subsection{Resultados para PP04}
+
+Espera-se obter métricas temporais do ciclo completo do sistema, incluindo (i) TTFF do GPS em diferentes momentos do ensaio e (ii) tempo de registro na plataforma de nuvem após a recepção pelo nó Gateway, quando possível. Como resultado, espera-se observar que o TTFF apresenta variabilidade (hot/warm/cold start) e que essa variabilidade influencia diretamente a regularidade do envio de coordenadas e o consumo energético do nó. Também se espera que o pipeline de ingestão e persistência na plataforma de nuvem apresente latência baixa (isto é, a cadeia de retransmissão e o nó Gateway não devem se tornar gargalo), demonstrando que a solução é operacionalmente responsiva dentro do objetivo do TCC. Esses resultados suportam a contribuição C4. Adicionalmente, espera-se caracterizar o tempo de propagação multi-hop como um novo componente de latência do ciclo de rastreamento, medindo sua variação em função do número de saltos percorridos por cada pacote até alcançar o nó Gateway.
+
+
+\subsection{Síntese dos resultados e critérios de sucesso}
+
+De forma consolidada, espera-se que o protótipo demonstre viabilidade técnica quando: (i) a cadeia de retransmissão entregar os dados de forma confiável ao nó Gateway, e este disponibilizá-los de forma consistente na plataforma de nuvem, (ii) a cobertura do enlace permitir rastreabilidade útil dentro do recorte da área testada, com métricas de RSSI/SNR/PDR compatíveis com telemetria periódica, (iii) os alertas de geofencing e perda de contato ocorrerem de modo consistente e registrável, e (iv) o ciclo de rastreamento apresentar tempos compatíveis com o intervalo de transmissão, com TTFF documentado como principal componente de variabilidade temporal. Cabe destacar que a caracterização do erro de GPS e a definição da tolerância espacial do geofencing (Seção 5.3.1), inicialmente previstas como resultado a ser obtido apenas durante a experimentação de campo, foram antecipadas em relação ao cronograma original, incorporando-se diretamente à implementação da solução proposta (Seção 4). Espera-se, por fim, que a principal entrega do trabalho seja um conjunto de evidências experimentais e um protocolo reprodutível que indiquem como configurar e implantar uma solução com retransmissão LoRa P2P multi-hop para propriedades rurais com conectividade limitada no ponto de coleta.

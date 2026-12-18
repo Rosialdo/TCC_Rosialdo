@@ -1,0 +1,95 @@
+%------------------------------------------
+% Trabalho Relacionados
+%------------------------------------------
+\section{Trabalhos Relacionados}
+\label{sec:trabalhos-re}
+Conduzimos uma breve revisão da literatura sobre rastreio animal com GPS e comunicação LoRa/LPWAN, com foco em cenários rurais com restrições de conectividade, longo alcance e baixo consumo energético. Dentre os estudos levantados, foram selecionados Joshitha et al. (2021), Jegan et al. (2022) e Mamatnabiyev (2022) por apresentarem maior proximidade com o problema investigado neste TCC, ao combinarem, em diferentes níveis, rastreamento por GPS, transmissão por redes LPWAN/LoRa e aplicação no contexto pecuário. Além da afinidade temática, esses trabalhos foram escolhidos por discutirem aspectos diretamente relevantes à proposta deste estudo, como arquitetura do sistema, cobertura do enlace, consumo energético e viabilidade de monitoramento em campo, servindo, assim, como base comparativa para a solução de retransmissão multi-hop aqui proposta.
+
+
+A pesquisa de Mamatnabiyev (2022) teve o objetivo de propor e avaliar um sistema de rastreamento animal baseado em GPS e redes LPWAN, buscando monitorar localização em áreas extensas com menor custo e consumo energético em comparação a redes celulares. O método desse estudo pode ser resumido da seguinte forma: concepção de arquitetura de nó embarcado (módulo GPS acoplado a rádio LPWAN), coleta periódica de coordenadas e transmissão de pacotes de baixa taxa de dados; análise de cobertura e consumo em cenários de campo; discussão de trade-offs entre acurácia de localização, intervalo de amostragem e vida útil da bateria. Os resultados obtidos indicaram a viabilidade de uso de LPWAN para rastrear animais em longas distâncias com baixo custo operacional, com latência e throughput compatíveis com a aplicação, além de aumento de autonomia ao ajustar duty cycle e frequência de amostragem. Assim, a conclusão foi que LPWAN é apropriada para rastreamento de rebanhos quando a aplicação tolera baixa taxa de dados e latência moderada; o ajuste fino dos parâmetros de coleta/transmissão é determinante para equilibrar precisão e energia. A principal lacuna no conhecimento deixada por este estudo foi: ausência de avaliação longitudinal em ambientes sem conectividade pública (com necessidade de gateways próprios), análise limitada de confiabilidade sob vegetação densa e topografia adversa, bem como a falta de métricas comparáveis que relacionem entrega de pacotes e consumo de bateria.
+
+
+A pesquisa de Jegan et al. (2022) teve o objetivo de apresentar uma arquitetura baseada em LoRa para rastrear gado, contemplando o enlace de longa distância e o envio de dados de posição para um backend em nuvem. O método desse estudo pode ser resumido da seguinte forma: especificação das camadas do sistema (nó em campo com GPS+LoRa, gateway, rede e aplicação), definição de fluxos de dados e formato de payload, além de considerações de alcance, consumo e custo; implementação de um protótipo de referência em pequena escala. Os resultados obtidos foram uma arquitetura detalhada com componentes principais, integração a serviços em nuvem e diretrizes de implementação, evidenciando que LoRa atende a comunicação em áreas rurais com baixo custo de infraestrutura. Assim, a conclusão foi que a combinação GPS+LoRa é tecnicamente factível e economicamente atrativa para cenários pecuários dispersos, e sua modularidade facilita extensões como geofencing e alertas. A principal lacuna no conhecimento deixada por este estudo foi: avaliação empírica limitada sob diferentes perfis ambientais, ausência de benchmarks de energia/alcance em cenários tropicais e inexistência de estudo de resiliência do enlace sob restrições regionais de duty cycle.
+
+Por fim, a pesquisa de Joshitha et al. (2021) teve o objetivo de desenvolver um sistema inteligente de monitoramento de gado via LoRaWAN, com foco em comunicação de longo alcance e baixo consumo para dados de localização e condição. O método desse estudo pode ser resumido da seguinte forma: prototipagem de nós com sensores (incluindo GPS) e rádio LoRaWAN; definição de periodicidade de envio e payloads compactos; integração com servidor de rede e aplicação; e avaliação de cobertura e consumo em cenários controlados. Os resultados obtidos indicaram operação estável para telemetria essencial com baixo custo energético, apontando que ajustes de taxa de envio e de classes LoRaWAN influenciam significativamente a autonomia. Assim, a conclusão foi que LoRaWAN é adequada para monitoramento básico e pode servir de base para funcionalidades como geofencing e alertas. A principal lacuna no conhecimento deixada por este estudo foi: experimentação restrita e de curto prazo, ausência de métricas de robustez sob interferência/obstáculos e não abordagem do escalonamento em áreas sem rede pública (com necessidade de implantação de gateways e planejamento de backhaul).
+
+Conforme sintetizado na Tabela 1, observa-se que a totalidade dos trabalhos analisados (Joshitha et al., 2021; Jegan et al., 2022; Mamatnabiyev, 2022; Welscher et al., 2023; Kumkhet et al., 2025) baseia-se em arquiteturas dependentes de conectividade constante com a nuvem (backhaul), assim como a proposta deste trabalho. A diferença está na forma de alcançar essa conectividade: enquanto os trabalhos relacionados assumem, implícita ou explicitamente, que o gateway está sempre ao alcance direto de rádio dos nós sensores, este trabalho propõe estender esse alcance por meio de uma cadeia de retransmissão LoRa P2P multi-hop, permitindo que o sistema opere mesmo quando o ponto de conectividade está distante do local de pastagem, condição comum em propriedades rurais extensas da Amazônia e evidenciada também em terrenos rurais com orografia irregular (Rivera Guzmán et al., 2022). Além disso, a literatura de LPWAN aponta o suporte a multi-hop como uma direção de pesquisa ainda pouco explorada em aplicações práticas de LoRa (Almuhaya et al., 2022), reforçando a relevância da proposta.
+
+
+
+\begin{table}[H]
+\centering
+\caption{Comparação dos trabalhos relacionados com o trabalho proposto.}
+\label{tab:comparacao_trabalhos_lora}
+\small
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{3.2cm}|p{2.2cm}|p{3.8cm}|p{3.8cm}|p{3.2cm}|p{4.2cm}|}
+\hline
+\centering\textbf{Trabalho} &
+\centering\textbf{Modo de Rádio} &
+\centering\textbf{Arquitetura de Dados} &
+\centering\textbf{Local de Processamento e Alertas} &
+\centering\textbf{Contexto Ambiental} &
+\centering\textbf{Foco Principal} \tabularnewline
+\hline
+
+Joshitha et al. (2021) &
+LoRaWAN &
+Dependente de Nuvem (Ubidots) &
+Painel IoT Externo &
+Índia (Fazendas) &
+Monitoramento de saúde e localização
+\tabularnewline
+\hline
+
+Jegan et al. (2022) &
+LoRaWAN &
+Dependente de Nuvem &
+Centro de Controle Central &
+Fazendas extensas &
+Integração RFID + Drones para rastreio
+\tabularnewline
+\hline
+
+Mamatnabiyev (2022) &
+LoRaWAN &
+Dependente de Nuvem (ThingSpeak) &
+Servidor Remoto &
+Cazaquistão (Campos abertos) &
+Rastreamento em tempo real de baixo custo
+\tabularnewline
+\hline
+
+Welscher et al. (2023) &
+LoRaWAN &
+Dependente de Nuvem (InfluxDB) &
+Servidores de Aplicação Externos &
+Alpes Austríacos (Relevo acidentado) &
+Otimização do posicionamento de antenas
+\tabularnewline
+\hline
+
+Kumkhet et al. (2025) &
+LoRa (Estrela) &
+Dependente de Nuvem (Google Sheets) &
+Planilha e Analytics na Nuvem &
+Tailândia (Fazendas de gado) &
+Monitoramento de gases de efeito estufa
+\tabularnewline
+\hline
+
+Este Trabalho (Proposta) &
+LoRa P2P Multi-hop &
+Dependente de Nuvem (via retransmissão) &
+Nó Gateway (regras) + Nuvem (armazenamento e notificação) &
+Roraima (Amazônia) &
+Retransmissão multi-hop para extensão de alcance + rastreio em áreas sem conectividade direta 
+\tabularnewline
+\hline
+\end{tabular}%
+}
+\end{table}
+
+
+

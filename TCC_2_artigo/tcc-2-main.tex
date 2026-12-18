@@ -1,0 +1,182 @@
+ %------------------------------------------
+% Este é o estilo/template de formatação de 
+% TCC 2 no formato de artigo do DCC/UFRR.
+% Este documento utiliza como base o modelo
+% de formatação da SBC (Sociedade Brasileira
+% de Computação). Disponivel em: 
+% https://www.sbc.org.br/wp-content/uploads/2024/07/modelosparapublicaodeartigos.zip
+%------------------------------------------
+
+\documentclass[12pt]{article}
+
+% --------------------------------------
+% Pacotes utilizados 
+% --------------------------------------
+\usepackage{estilo/sbc-template}
+\usepackage{tikz}
+\usepackage{transparent}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{todonotes}
+\usepackage{fancyhdr}
+\usepackage{multirow}
+\usepackage{scalefnt}
+\usepackage{float}
+\usepackage{datetime}
+\usepackage{ifthen}
+\usepackage[alf]{abntex2cite} 
+\usepackage{listings}
+\usepackage{subcaption}
+\usepackage{bigstrut}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{placeins}
+
+% --------------------------------------
+% Configurações de formatação de código
+% --------------------------------------
+\lstset
+{ %Formatting for code
+    language=C,
+    basicstyle=\footnotesize,
+    numbers=left,
+    stepnumber=1,
+    frame = single,
+    showstringspaces=false,
+    tabsize=2,
+    breaklines=true,
+    xleftmargin=10pt,
+    breakatwhitespace=false,
+    extendedchars=true,
+    literate={á}{{\'a}}1 
+             {ã}{{\~a}}1
+             {é}{{\'e}}1
+             {í}{{\'i}}1
+             {õ}{{\~o}}1
+             {ç}{{\c{c}}}1,
+}
+
+
+% --------------------------------------
+% Definições de formatação
+% Númeração das páginas
+% --------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+
+\sloppy
+
+% --------------------------------------
+% Definições de informações do TCC
+% --------------------------------------
+\title{RASTREIO BOVINO: UMA SOLUÇÃO COM RETRANSMISSÃO LORA MULTI-HOP E GPS PARA A REALIDADE DE RORAIMA
+}
+
+\author{Rosialdo Queivison Vidinho de Queiroz Vicente}
+
+\orientador{Prof. Dr. Felipe Lobo}
+% Caso não tenha coorientador, deixar o campo vazio.
+\coorientador{}
+% Caso tenha coorientador, descomentar linha abaixo.
+%\coorientador{Prof. Título. Nome Completo}
+
+\address{
+  Curso de Bacharelado em Ciência da Computação\\ 
+  Departamento de Ciência da Computação\\ 
+  Universidade Federal de Roraima (UFRR)\\ 
+  Boa Vista, RR, Brasil  
+  \email{rosialdovidinho3@gmail.com}
+}
+
+% Caso não tenha agradecimentos, deixar o campo vazio.
+\agradecimento{
+  \todo[inline]{É opcional, mas é comum que se escreva esta seção de modo a reconhecer todos que contribuíram de modo relevante com a elaboração do TCC, sejam pessoas ou organizações. Exemplo: A todos os professores do curso que colaboraram e construíram bases sólidas no meu desenvolvimento e aprendizagem para o crescimento profissional. Seus nomes são inesquecíveis e por isso, dedico-lhes minha profunda admiração e respeito.}
+}
+% --------------------------------------
+
+
+% --------------------------------------
+% Início do documento
+% --------------------------------------
+\begin{document} 
+
+% Não é necessário alterar
+\include{capas/capa}
+\include{capas/folha_de_rosto}
+\ifagradecimentodefined{
+  \include{capas/agradecimentos}
+}
+
+% Alterar após a aprovação da defesa de TCC 2
+\include{secoes/ficha_catalografica}
+\include{secoes/ata-aprovacao}
+
+% --------------------------------------
+% Sumário
+% --------------------------------------
+\renewcommand{\contentsname}{\centering \bfseries SUMÁRIO}
+\tableofcontents
+\thispagestyle{empty}
+
+\clearpage
+\pagenumbering{arabic}
+\maketitle
+ 
+% --------------------------------------
+% Resumo em português
+% --------------------------------------
+\begin{resumo} 
+  Este trabalho tem como objetivo projetar e avaliar uma solução de rastreio bovino baseada em comunicação LoRa P2P com retransmissão multi-hop, capaz de encaminhar dados coletados por um nó embarcado (ESP32, GPS e rádio LoRa) através de uma cadeia de repetidores até um nó Gateway com conectividade à internet, que envia os dados a uma plataforma de nuvem para armazenamento e visualização. O método consiste na construção de um protótipo com nó sensor, repetidores intermediários e um Gateway, voltado para propriedades rurais de Roraima onde a conectividade direta é limitada ou inexistente no ponto de coleta, mas está disponível em pontos próximos da propriedade. A avaliação é experimental, com ensaios de campo para medir a taxa de entrega de pacotes ao longo da cadeia de retransmissão, o alcance por salto (RSSI, SNR) e a latência entre a geração do dado no nó e sua disponibilização no painel remoto.  
+\end{resumo}
+
+
+% --------------------------------------
+% Resumo em inglês
+% --------------------------------------
+\begin{abstract}
+  This study aims to design and evaluate a cattle tracking solution based on LoRa P2P communication with multi-hop relaying, capable of forwarding data collected by an embedded node (ESP32, GPS, and LoRa radio) through a chain of relay nodes to a Gateway node with internet connectivity, which sends the data to a cloud platform for storage, alerting, and visualization. The method consists of building a prototype with a sensor node, intermediate relay nodes, and a Gateway node, aimed at rural properties in Roraima where direct connectivity is limited or nonexistent at the collection point but available at nearby locations on the property. The evaluation is experimental, with field trials to measure packet delivery ratio across the relay chain, per-hop range through RSSI and SNR, and latency between data generation at the sensor node and its availability on the remote dashboard.
+
+\end{abstract}
+
+
+% --------------------------------------
+% Keywords do artigo
+% --------------------------------------
+\keywords{LoRa, Bovino, Rastreio}
+
+
+%--------------------------------------
+% Seções do artigo
+%--------------------------------------
+\input{secoes/sec-introducao}
+\input{secoes/sec-fundamentos}
+\input{secoes/sec-trabalhos-re}
+\input{secoes/sec-metodo}
+\input{secoes/sec-resul-esp}
+\input{secoes/sec-conclusao}
+
+
+%--------------------------------------
+% Referências
+%--------------------------------------
+\addcontentsline{toc}{section}{Referências}
+\providecommand{\htmladdnormallink}[2]{#1}
+\providecommand{\hifen}{-}
+\nocite{Almuhaya2022,Devalal2018LoRaT,Renzone2022OutdoorST,Haxhibeqiri2018ASO,10046673,Jengsriwong2023LoRaWANGT,Joshitha,Jouhari2022ASO,Kumkhet2025,LoRaAlliance2020,Mamatnabiyev,Perea,Ragam2019,Nimaje_2020,RiveraGuzman2022,electronics11172702,SMART2019,ublox2011,WELSCHER2023103414}
+\bibliographystyle{abntex2-alf}
+\bibliography{referencias}
+
+
+%--------------------------------------
+% Anexos
+%--------------------------------------
+\include{capas/capa-anexos}
+\include{secoes/anexo-1}
+\include{secoes/anexo-2}
+
+
+\end{document}
